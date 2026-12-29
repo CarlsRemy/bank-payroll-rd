@@ -1,0 +1,222 @@
+---
+sidebar_position: 2
+title: Guía de uso
+description: Instalación y ejemplos para generar archivos de Banesco.
+---
+
+# Guía de uso
+
+Esta guía explica cómo crear un lote de pagos con el adaptador disponible para Banesco.
+
+## Instalación
+
+```bash
+npm install bank-payroll-rd
+```
+
+Importa el método desde el paquete:
+
+```ts
+import { generatePayrollBanesco } from 'bank-payroll-rd';
+```
+
+## 1. Configura el encabezado
+
+La función recibe un encabezado con los datos del lote:
+
+```ts
+const encabezado = {
+  description: 'NOMINA DICIEMBRE',
+  type: 'payroll',
+  account: '123456789012',
+  dateTransaction: '29/12/2026',
+};
+```
+
+| Campo | Tipo | Requerido | Descripción |
+| :--- | :--- | :---: | :--- |
+| `description` | `string` | No | Descripción del lote. Se usa `NOMINA` si se omite. |
+| `type` | `'payroll' \| 'supplier'` | Sí | Usa `PN` para nómina y `PP` para proveedores. |
+| `account` | `string` | Sí | Cuenta de origen. Conserve los ceros iniciales como texto. |
+| `dateTransaction` | `string` | No | Fecha de ejecución, preferiblemente en formato `dd/mm/yyyy`. |
+
+## 2. Define las transacciones
+
+Cada elemento representa un beneficiario:
+
+```ts
+const transacciones = [
+  {
+    bank: 'banesco',
+    nameRecipient: 'JUAN PEREZ',
+    account: '000123456789',
+    accountType: 'S',
+    amount: 25000,
+    identification: '00100000001',
+    description: 'PAGO NOMINA',
+    emailRecipient: 'juan@example.com',
+    phoneRecipient: '8095550101',
+  },
+];
+```
+
+| Campo | Tipo | Requerido | Descripción |
+| :--- | :--- | :---: | :--- |
+| `bank` | Identificador bancario | Sí | `banesco`, un banco ACH o un banco LBTR según el canal. |
+| `nameRecipient` | `string` | No | Nombre del beneficiario. |
+| `account` | `string` | Sí | Cuenta destino sin espacios, puntos ni guiones. |
+| `accountType` | `'S' \| 'C' \| 'L' \| 'R'` | Sí | Ahorros, corriente, préstamo o tarjeta. |
+| `amount` | `number` | Sí | Monto decimal positivo en pesos dominicanos. |
+| `identification` | `string` | Sí para ACH/LBTR | Cédula, RNC u otra identificación. |
+| `description` | `string` | No | Concepto del pago. |
+| `emailRecipient` | `string` | No | Correo del beneficiario. |
+| `phoneRecipient` | `string` | No | Teléfono del beneficiario. |
+
+## 3. Genera el archivo
+
+```ts
+import { generatePayrollBanesco } from 'bank-payroll-rd';
+
+const archivo = generatePayrollBanesco(encabezado, transacciones);
+console.log(archivo);
+```
+
+El resultado incluye el encabezado y todos los detalles como texto:
+
+```text
+C<NOMINA><TIPO><CUENTA><FECHA><MONEDA><MONTO><CANTIDAD>
+D<BANCO><BENEFICIARIO><CUENTA><TIPO><CODIGO><MONTO>...
+```
+
+Los registros están separados por CRLF (`\r\n`) y no por saltos de línea de `\n`.
+
+## Pago interno Banesco
+
+Para una cuenta del mismo banco, usa `bank: 'banesco'`. No es necesario proporcionar un código bancario:
+
+```ts
+const interno = generatePayrollBanesco(
+  {
+    type: 'payroll',
+    account: '123456789012',
+  },
+  [
+    {
+      bank: 'banesco',
+      nameRecipient: 'MARIA RODRIGUEZ',
+      account: '9876543210',
+      accountType: 'S',
+      amount: 32500.50,
+      identification: '00100000002',
+    },
+  ],
+);
+```
+
+## Pago ACH
+
+Para una transferencia ACH interbancaria, usa `isInstant: false` y el identificador del banco:
+
+```ts
+const ach = generatePayrollBanesco(
+  {
+    type: 'supplier',
+    account: '123456789012',
+  },
+  [
+    {
+      bank: 'popular',
+      isInstant: false,
+      nameRecipient: 'PROVEEDOR EJEMPLO',
+      account: '112233445566',
+      accountType: 'C',
+      amount: 125000,
+      identification: '131000000',
+      description: 'FACTURA 104',
+    },
+  ],
+);
+```
+
+El adaptador inserta automáticamente el código ACH configurado para el banco.
+
+## Pago LBTR
+
+Para pagos al instante, usa `isInstant: true`:
+
+```ts
+const lbtr = generatePayrollBanesco(
+  {
+    type: 'payroll',
+    account: '123456789012',
+  },
+  [
+    {
+      bank: 'popular',
+      isInstant: true,
+      nameRecipient: 'PEDRO SANTOS',
+      account: '112233445566',
+      accountType: 'S',
+      amount: 45000,
+      identification: '40200000000',
+    },
+  ],
+);
+```
+
+El adaptador inserta automáticamente el código SWIFT correspondiente.
+
+## Guardar el archivo en Node.js
+
+```ts
+import { writeFileSync } from 'node:fs';
+
+writeFileSync('./lote-banesco.txt', archivo, 'utf8');
+```
+
+Si el canal bancario exige una codificación ANSI, puede convertirse o guardarse con la codificación especificada por el banco. No envíes el archivo antes de verificar el formato solicitado por Banesco.
+
+## Identificadores de bancos
+
+Puedes consultar los códigos disponibles desde las exportaciones públicas:
+
+```ts
+import { ACH_BANKS, SWIFT_BANKS } from 'bank-payroll-rd';
+
+console.log(ACH_BANKS.popular.code);
+console.log(SWIFT_BANKS.popular.code);
+```
+
+## Tipos de cuenta
+
+| Valor | Significado |
+| :--- | :--- |
+| `S` | Ahorros |
+| `C` | Corriente |
+| `L` | Préstamo |
+| `R` | Tarjeta de crédito |
+
+## Errores
+
+Los datos inválidos lanzan `BankPayrollError`. Este error incluye `code`, `field` y, cuando corresponde, `transactionIndex`.
+
+```ts
+import {
+  BankPayrollError,
+  generatePayrollBanesco,
+} from 'bank-payroll-rd';
+
+try {
+  generatePayrollBanesco(
+    { type: 'payroll', account: '123456789012' },
+    [],
+  );
+} catch (error) {
+  if (error instanceof BankPayrollError) {
+    console.error(error.code);
+    console.error(error.field);
+  }
+}
+```
+
+Los códigos pueden indicar una lista vacía, cuenta inválida, tipo de cuenta inválido, monto inválido, código bancario faltante o identificación faltante.

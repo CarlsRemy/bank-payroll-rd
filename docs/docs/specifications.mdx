@@ -1,0 +1,62 @@
+# Especificaciones Técnicas
+
+## Banesco
+
+Guia de Estuctura de Pantilla de Pagos de Nómima y Provedores.
+
+
+
+**Nota:** 
+- Los campos Debe tener la Logitud indicada en caso de ser menor se deben rellenar con **"" o "0"**
+- Los Campos Alfabeticos deben estas Justificados a la Izquierda.
+- Los Numericos Justificados a la Derecha, se rellenan con 0 a la Derecha.
+- Código tipo de registro: C = encabezado del archivo; D = detalle del archivo.
+- Indicador del banco: B = Banesco; A = ACH; L = Pagos al instante (LBTR).
+- Tipo de cuenta destino: S = Ahorros; C = Corriente; L = Préstamo; R = Tarjeta de crédito.
+
+### Registro encabezado del archivo
+
+| Nombre | Longitud | Default Value | Formato aceptado |
+| :--- | :--- | :--- | :--- | 
+| Codigo de registros | 1 | C | Alfabético |
+| Descripción | 30
+| Código de transacción | 2 | PN | Alfabético |
+| Cuenta | 12 | NOT NULL | Alfabético |
+| Fecha de ejecución  | 10 | 15/07/2023  | Fecha | 
+| Moneda | 3 | DOP |  Alfabético |
+| Monto  | 12 | NOT NULL | Numerico | 
+| Cant. Registros | 9 | NOT NULL | Numerico |
+
+
+### Detalles de la Transaccion
+
+| Nombre | Longitud | Default Value | Formato aceptado | Requerido |
+| :--- | :--- | :--- | :--- | :--- | 
+| Codigo de registros | 1  | D | Alfabético | Si
+| Indicador del banco | 1  | B | Alfabético | Si
+| Nombre Beneficiario | 30 |   | Alfabético | Si
+| No. Cuenta          | 20 |   | Alfabético | Si
+| Tipo de Cuenta      | 1  |   | Alfabético | Si
+| Codigo de Banco     | 12 |   | Alfabético | 
+| Monto de Transacion | 12 |   | Numerico   | Si
+| No. Identificacion  | 15 |   | Alfabético | Si
+| Descripcion         | 30 |   | Alfabético | No |
+| Correo Electronico  | 50 |   | Alfabético | No |
+| Telefono            | 16 |   | Alfabético | No |
+  
+
+
+### Reglas:
+1. Los campos cuentas destino, código de bancos, monto detalle y monto total, no deben de
+contener guiones, puntos, comas ni espacios.
+1. Código de banco destino: para cuentas Banesco no es necesario; en ACH deben colocar ruta y
+tránsito con digito de chequeo; para pagos al instante (LBTR) deben colocar el código Swift del
+banco.
+1. Los registros del archivo no pueden contener caracteres especiales, tales como: &, %, #, ñ, entre
+otros.
+1. Para los campos de montos, los últimos dos números se consideran después del punto (decimales).
+1. El campo monto total y cantidad de registro del encabezado, así como el campo monto de la
+transacción se rellenan con ceros a la izquierda.
+
+Fuente: [Plantilla de Pago Oct 2026](https://www.banesco.com.do/wp-content/uploads/2026/10/Guia-Plantilla-Pago-de-Nomina-BanescOnline.pdf)
+

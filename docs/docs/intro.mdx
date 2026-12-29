@@ -1,0 +1,93 @@
+---
+sidebar_position: 1
+title: Descripción general
+description: Qué ofrece bank-payroll-rd y qué bancos y formatos admite.
+---
+
+# Descripción general
+
+**bank-payroll-rd** es una librería TypeScript para generar archivos TXT utilizados en cargas masivas de nómina y proveedores.
+
+Recibe los datos de encabezado y beneficiarios en objetos JavaScript o TypeScript y devuelve el contenido de texto listo para enviar a una plataforma bancaria, descargar o guardar en disco.
+
+## Propósito
+
+La librería ayuda a convertir una lista de pagos aprobados en el formato de registro que espera el banco. No calcula nóminas ni realiza transferencias: los montos se reciben ya definidos por la aplicación.
+
+Puede utilizarse junto con **[payroll-rd](https://www.npmjs.com/package/payroll-rd)** para calcular las nóminas y pasar los resultados netos a esta librería.
+
+## Estado actual
+
+| Banco | Estado | Pago interno | ACH | LBTR |
+| :--- | :--- | :---: | :---: | :---: |
+| Banesco | Disponible | Sí | Sí | Sí |
+| Pupolar | Próximamente | Sí | Sí | Sí |
+| Otros bancos | Sin Fecha Definida | — | — | — |
+
+## Características
+
+- Generación de archivos TXT sin acceder al sistema de archivos.
+- Tipado estricto para encabezados, beneficiarios y bancos.
+- Validación de transacciones, tipos de cuenta y montos.
+- Identificadores internos para bancos nacionales ACH y LBTR.
+- Conversión automática de montos a centavos con relleno de ceros.
+- Campos de texto recortados o rellenados hasta la longitud requerida.
+- Separadores de línea CRLF en el archivo generado.
+
+## Formato de montos
+
+Los montos se expresan como números decimales en pesos dominicanos:
+
+- `100` representa RD$ 100.00.
+- `25.50` representa RD$ 25.50.
+- `1250.75` representa RD$ 1,250.75.
+
+La librería los convierte internamente a centavos y genera valores numéricos de longitud fija. No se aceptan montos negativos, cero, `NaN` ni infinitos.
+
+## Bancos disponibles
+
+Actualmente se encuentra disponible `generatePayrollBanesco`.
+
+La función admite:
+
+- Pagos internos a cuentas Banesco.
+- Pagos interbancarios ACH.
+- Pagos interbancarios LBTR mediante el identificador SWIFT.
+
+## Ejemplo mínimo
+
+```ts
+import { generatePayrollBanesco } from 'bank-payroll-rd';
+
+const archivo = generatePayrollBanesco(
+  {
+    description: 'NOMINA DICIEMBRE',
+    type: 'payroll',
+    account: '123456789012',
+    dateTransaction: '29/12/2026',
+  },
+  [
+    {
+      bank: 'banesco',
+      nameRecipient: 'JUAN PEREZ',
+      account: '000123456789',
+      accountType: 'S',
+      amount: 25000,
+      identification: '00100000001',
+      description: 'PAGO NOMINA',
+      emailRecipient: 'juan@example.com',
+      phoneRecipient: '8095550101',
+    },
+  ],
+);
+```
+
+La variable `archivo` contiene el registro de encabezado y los registros de detalle separados por CRLF.
+
+## Paquetes disponibles
+
+```bash
+npm install bank-payroll-rd
+```
+
+La exportación principal incluye el método de Banesco y los tipos públicos.
