@@ -104,7 +104,13 @@
     "rep dom",
     "payroll",
     "nomina",
-    "bank"  
+    "bank",
+    "ach",
+    "lbtr",
+    "swift", 
+    "batch-payment",
+    "pagos-electronicos",
+    "fintech"
   ],
   "sideEffects": false
 }
