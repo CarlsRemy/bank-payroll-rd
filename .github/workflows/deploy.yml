@@ -3,7 +3,7 @@ name: Deploy Docusaurus to GitHub Pages
 on:
   push:
     branches:
-      - main # Cambia a 'master' si esa es tu rama principal
+      - master
 
 permissions:
   contents: read
