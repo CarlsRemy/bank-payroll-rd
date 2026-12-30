@@ -1,6 +1,6 @@
 import { ACH_BANKS, SWIFT_BANKS, SwiftBankId, AchBankId } from '@/constants/bank.constants'
 import { BankPayrollError} from "@/errors/bankpayroll-error";
-import { formatAmountToCents, formatDate, formatText} from "./bank";
+import { formatAmountToCents, formatDate, formatText, sanitizeBankText, validateAndFormatTransactionDate} from "./bank";
 export type IAccountType = 'S' | 'C' | 'L' | 'R';
 export type ITransactionType = 'PN' | 'PP';
 
@@ -43,26 +43,31 @@ export function generatePayrollBanesco(header: BatchHeader, transaction: Transac
 	  throw new BankPayrollError('BANK_PAYROLL_EMPTY_TRANSACTIONS', "El listado de transacciones no puede estar vacío.", "transaction");
 	}
 
+	let DateNow = formatDate(new Date());
+
+	if (header.dateTransaction) {
+		DateNow = validateAndFormatTransactionDate(header.dateTransaction);
+	}
+
 	let Description = formatText(header.description || `NOMINA`, 30);
 	let Type = PAYMENT_TYPE_MAP[header.type ?? 'payroll'];
 	let Account = formatText(header.account, 12);
-	let DateTransaction = formatText(header.dateTransaction || "", 10);
+	let DateTransaction = formatText(DateNow, 10);
 	let Currency ="DOP"; 
 	let Amount = 0;
 	let Count  = 0;
-
 
 	let Details = "";
 
 	transaction.forEach((A, i) => {
 
 		let DestinationBank = "B"; // Banesco
-	  let Name = A.nameRecipient?.trim() ?? "";
+	  let Name = sanitizeBankText(A.nameRecipient?.trim() ?? "");
 	  let DestinationAccount = A.account.trim() ?? "";
 	  let DestinationAccountType = A.accountType?.trim() ?? "";
 	  let DestinationAccountCode = "";
 	  let DestinationAmount = A.amount ?? 0;
-	  let Identification = A.identification?.trim() ?? "";
+	  let Identification = sanitizeBankText(A.identification?.trim() ?? "");
 	  let TransactionDescription = A.description?.trim() ?? "";
 	  let EmailRecipient = A.emailRecipient?.trim() ?? "";
 	  let PhoneRecipient = A.phoneRecipient?.trim() ?? "";
