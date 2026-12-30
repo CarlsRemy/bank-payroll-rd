@@ -1,6 +1,6 @@
 import { ACH_BANKS, SWIFT_BANKS, SwiftBankId, AchBankId } from '@/constants/bank.constants'
 import { BankPayrollError} from "@/errors/bankpayroll-error";
-import { formatAmountToCents, fotmatDate, fortmatText} from "./bank";
+import { formatAmountToCents, formatDate, formatText} from "./bank";
 export type IAccountType = 'S' | 'C' | 'L' | 'R';
 export type ITransactionType = 'PN' | 'PP';
 
@@ -43,10 +43,10 @@ export function generatePayrollBanesco(header: BatchHeader, transaction: Transac
 	  throw new BankPayrollError('BANK_PAYROLL_EMPTY_TRANSACTIONS', "El listado de transacciones no puede estar vacío.", "transaction");
 	}
 
-	let Description = fortmatText(header.description || `NOMINA`, 30);
+	let Description = formatText(header.description || `NOMINA`, 30);
 	let Type = PAYMENT_TYPE_MAP[header.type ?? 'payroll'];
-	let Account = fortmatText(header.account, 12);
-	let DateTransaction = fortmatText(header.dateTransaction || "", 10);
+	let Account = formatText(header.account, 12);
+	let DateTransaction = formatText(header.dateTransaction || "", 10);
 	let Currency ="DOP"; 
 	let Amount = 0;
 	let Count  = 0;
@@ -101,14 +101,14 @@ export function generatePayrollBanesco(header: BatchHeader, transaction: Transac
 			}
 		}
 
-		DestinationAccountCode = fortmatText(DestinationAccountCode,12)
-		Name = fortmatText(Name, 30)
+		DestinationAccountCode = formatText(DestinationAccountCode,12)
+		Name = formatText(Name, 30)
 		let DestinationAmount_ = formatAmountToCents(DestinationAmount, 12)
-		DestinationAccount = fortmatText(DestinationAccount, 20)
-		Identification = fortmatText(Identification, 15)
-		TransactionDescription = fortmatText(TransactionDescription, 30)
-		EmailRecipient = fortmatText(EmailRecipient, 50)
-		PhoneRecipient = fortmatText(PhoneRecipient, 16)
+		DestinationAccount = formatText(DestinationAccount, 20)
+		Identification = formatText(Identification, 15)
+		TransactionDescription = formatText(TransactionDescription, 30)
+		EmailRecipient = formatText(EmailRecipient, 50)
+		PhoneRecipient = formatText(PhoneRecipient, 16)
 
 		Details += `D${DestinationBank}${Name}${DestinationAccount}${DestinationAccountType}${DestinationAccountCode}`;
 	  Details += `${DestinationAmount_}${Identification}${TransactionDescription}${EmailRecipient}${PhoneRecipient}\r\n`;

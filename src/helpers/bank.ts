@@ -8,17 +8,16 @@ export function formatAmountToCents(amount: number, maxLength: number = 12): str
   return String(cents).padStart(maxLength, "0");
 }
 
-export function fortmatText(text:string, maxLength: number = 12) {
+export function formatText(text:string, maxLength: number = 12) {
 
 	if (text == null || text == undefined) {
 		text = ""
 	}
-
-	let value = text.trim()
+	let value = text.trim().replace(/[,-]/g, "");
 	return value.slice(0, maxLength).padEnd(maxLength, " ")
 }
 
-export function fotmatDate(date: Date) {
+export function formatDate(date: Date) {
 
   const value = new Intl.DateTimeFormat('es-DO', {
   day: '2-digit',

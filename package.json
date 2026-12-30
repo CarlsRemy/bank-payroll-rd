@@ -1,6 +1,6 @@
 {
   "name": "bank-payroll-rd",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "Librería en TypeScript para generar archivos de lotes de pago de nómina y transferencias ACH/LBTR para bancos de República Dominicana",
   "repository": {
     "type": "git",
