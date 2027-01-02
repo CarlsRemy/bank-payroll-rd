@@ -1,12 +1,12 @@
 ---
 sidebar_position: 2
 title: Guía de uso
-description: Instalación y ejemplos para generar archivos de Banesco.
+description: Instalación y ejemplos para generar archivos de Banesco y Banco Popular.
 ---
 
 # Guía de uso
 
-Esta guía explica cómo crear un lote de pagos con el adaptador disponible para Banesco.
+Esta guía explica cómo crear lotes de pagos con los adaptadores disponibles para Banesco y Banco Popular.
 
 ## Instalación
 
@@ -165,6 +165,70 @@ const lbtr = generatePayrollBanesco(
 ```
 
 El adaptador inserta automáticamente el código SWIFT correspondiente.
+
+## Banco Popular
+
+Importa la función para generar el archivo de nómina o proveedores de Banco Popular:
+
+```ts
+import { generatePayrollPopular } from 'bank-payroll-rd';
+
+const archivoPopular = generatePayrollPopular(
+  {
+    Rnc: '131234567',
+    Name: 'EMPRESA EJEMPLO SRL',
+    Sequence: '0000001',
+    ServiceType: 'payroll',
+    dateTransaction: '29/12/2027',
+    Email: 'pagos@example.com',
+  },
+  [
+    {
+      bank: 'popular',
+      account: '123456789012',
+      accountType: 'ahorro',
+      amount: 25000,
+      identificationType: 'cedula',
+      identification: '00100000001',
+      nameRecipient: 'JUAN PEREZ',
+      NumReference: 'NOMINA01',
+      description: 'PAGO NOMINA',
+      emailRecipient: 'juan@example.com',
+      phoneRecipient: '8095550101',
+    },
+  ],
+);
+```
+
+### Encabezado para Banco Popular
+
+| Campo | Tipo | Requerido | Descripción |
+| :--- | :--- | :---: | :--- |
+| `Rnc` | `string` | Sí | RNC de la empresa. |
+| `Name` | `string` | Sí | Nombre de la empresa. |
+| `Sequence` | `string` | Sí | Secuencia del lote. |
+| `ServiceType` | `'payroll' \| 'supplier' \| 'automaticPayments' \| 'loanPayments' \| 'cardPayment' \| 'bankTransfer'` | No | Tipo de servicio. La nómina usa `payroll`. |
+| `dateTransaction` | `string` | No | Fecha de ejecución en `dd/mm/yyyy` o `yyyy-mm-dd`. |
+| `Email` | `string` | No | Correo de la empresa que remite el lote. |
+| `AffiliationNumber` | `string` | Para pagos automáticos | Número de afiliación requerido cuando el servicio es `automaticPayments`. |
+
+### Detalle para Banco Popular
+
+| Campo | Tipo | Requerido | Descripción |
+| :--- | :--- | :---: | :--- |
+| `bank` | Identificador ACH | Sí | Banco destino, por ejemplo `popular`, `banreservas` o `bhd`. |
+| `account` | `string` | Sí | Cuenta destino. |
+| `accountType` | `'corriente' \| 'ahorro' \| 'tarjeta credito' \| 'tarjeta debito' \| 'prestamo' \| 'cheque' \| 'cuenta contable'` | No | Tipo de cuenta. Predeterminado: `corriente`. |
+| `amount` | `number` | Sí | Monto decimal positivo. |
+| `identificationType` | `'rnc' \| 'cedula' \| 'pasaporte' \| 'otros'` | No | Tipo de identificación. Predeterminado: `cedula`. |
+| `identification` | `string` | No | Número de identificación del beneficiario. |
+| `nameRecipient` | `string` | No | Nombre del beneficiario. |
+| `description` | `string` | No | Concepto de la transacción. |
+| `emailRecipient` | `string` | No | Correo del beneficiario. |
+| `phoneRecipient` | `string` | No | Teléfono del beneficiario. |
+| `NumReference` | `string` | No | Número de referencia del pago. |
+| `operationType` | `'cr. corriente' \| 'bd. corriente' \| 'cr. ahorro' \| 'bd. ahorro' \| 'cr. prestamo' \| 'Prenotifi corr' \| 'Prenotifi aho' \| 'cr. cuenta contable' \| 'bd. cuenta contable' \| 'tarjeta debito' \| 'tarjeta credito' \| 'cheque'` | No | Código de operación. Predeterminado: `cr. ahorro`. |
+| `currency` | `'DOP' \| 'USD' \| 'EUR'` | No | Moneda del pago. Predeterminado: `DOP`. |
 
 ## Guardar el archivo en Node.js
 

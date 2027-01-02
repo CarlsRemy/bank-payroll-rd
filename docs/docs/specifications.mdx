@@ -59,3 +59,58 @@ transacción se rellenan con ceros a la izquierda.
 
 Fuente: [Plantilla de Pago Oct 2026](https://www.banesco.com.do/wp-content/uploads/2026/10/Guia-Plantilla-Pago-de-Nomina-BanescOnline.pdf)
 
+## Banco Popular
+
+Guía de estructura para lotes de nómina y proveedores generados con `generatePayrollPopular`.
+
+**Nota:**
+- Los campos alfabéticos se rellenan con espacios hasta completar su longitud.
+- Los campos numéricos se rellenan con ceros a la izquierda.
+- Los registros están separados por CRLF (`\r\n`).
+- Los montos se indican en centavos en el archivo, con dos posiciones decimales.
+
+### Registro encabezado
+
+| Nombre | Longitud | Requerido | Formato aceptado |
+| :--- | :--- | :---: | :--- |
+| Código de registro | 1 | Sí | `H` |
+| RNC | 15 | Sí | Alfabético |
+| Nombre de empresa | 35 | Sí | Alfabético |
+| Secuencia | 7 | Sí | Alfabético |
+| Tipo de servicio | 2 | Sí | `01` nómina, `02` proveedor, `03` pagos automáticos, `04` préstamo, `05` tarjeta, `06` transferencia |
+| Fecha de transacción | 8 | Sí | `YYYYMMDD` |
+| Cantidad débito | 11 | Sí | Numérico |
+| Monto débito | 13 | Sí | Numérico |
+| Cantidad crédito | 11 | Sí | Numérico |
+| Monto crédito | 13 | Sí | Numérico |
+| Número de afiliación | 15 | Condicional | Requerido para pagos automáticos |
+| Fecha de procesamiento | 8 | Sí | `YYYYMMDD` |
+| Hora de procesamiento | 4 | Sí | `HHMM` |
+| Correo electrónico | 40 | No | Alfabético |
+| Estatus | 1 | Sí | Espacio |
+| Relleno | 137 | Sí | Espacios |
+
+### Registro detalle
+
+| Nombre | Longitud | Requerido | Formato aceptado |
+| :--- | :--- | :---: | :--- |
+| Código de registro | 1 | Sí | `N` |
+| RNC | 15 | Sí | Alfabético |
+| Secuencia | 7 | Sí | Alfabético |
+| Cantidad acumulada | 7 | Sí | Numérico |
+| Cuenta destino | 20 | Sí | Alfabético |
+| Tipo de cuenta | 1 | Sí | `1` corriente, `2` ahorro, `3` tarjeta de crédito, `4` préstamo, `5` cheque, `6` cuenta contable, `7` tarjeta de débito |
+| Moneda | 3 | Sí | `214` DOP, `840` USD, `978` EUR |
+| Código de banco destino | 8 | Sí | Código ACH |
+| Dígito de chequeo | 1 | Sí | Dígito asignado al banco |
+| Monto | 12 | Sí | Numérico |
+| Tipo de identificación | 2 | Condicional | `RN`, `CE`, `PS`, `OT` o espacios |
+| Identificación | 15 | Condicional | Alfabético |
+| Nombre beneficiario | 35 | Sí | Alfabético |
+| Referencia | 12 | No | Alfabético |
+| Descripción | 40 | No | Alfabético |
+| Fecha de vencimiento | 3 | No | Espacios en esta versión |
+| Indicador de contacto | 1 | Sí | `1` si existe correo, de lo contrario espacio |
+| Correo beneficiario | 40 | No | Alfabético |
+| Teléfono beneficiario | 12 | No | Alfabético |
+

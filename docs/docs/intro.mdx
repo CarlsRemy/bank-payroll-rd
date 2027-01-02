@@ -21,7 +21,7 @@ Puede utilizarse junto con **[payroll-rd](https://www.npmjs.com/package/payroll-
 | Banco | Estado | Pago interno | ACH | LBTR |
 | :--- | :--- | :---: | :---: | :---: |
 | Banesco | Disponible | Sí | Sí | Sí |
-| Pupolar | Próximamente | Sí | Sí | No |
+| Banco Popular | Disponible | Sí | Sí | No |
 | Otros bancos | Sin Fecha Definida | — | — | — |
 
 ## Características
@@ -46,13 +46,14 @@ La librería los convierte internamente a centavos y genera valores numéricos d
 
 ## Bancos disponibles
 
-Actualmente se encuentra disponible `generatePayrollBanesco`.
+Actualmente están disponibles `generatePayrollBanesco` y `generatePayrollPopular`.
 
-La función admite:
+Las funciones admiten:
 
 - Pagos internos a cuentas Banesco.
 - Pagos interbancarios ACH.
 - Pagos interbancarios LBTR mediante el identificador SWIFT.
+- Nómina, proveedores y otros tipos de pago compatibles con Banco Popular.
 
 ## Ejemplo mínimo
 
@@ -90,4 +91,4 @@ La variable `archivo` contiene el registro de encabezado y los registros de deta
 npm install bank-payroll-rd
 ```
 
-La exportación principal incluye el método de Banesco y los tipos públicos.
+La exportación principal incluye los métodos de Banesco y Banco Popular, además de los tipos públicos.
