@@ -23,7 +23,7 @@ describe('generatePayrollBanesco', () => {
         description: 'NOMINA',
         type: 'payroll',
         account: '123456789012',
-        dateTransaction: '29/12/2026',
+        dateTransaction: '29/12/2027',
       },
       [
         {
@@ -45,13 +45,13 @@ describe('generatePayrollBanesco', () => {
       text('NOMINA', 30) +
       'PN' +
       text('123456789012', 12) +
-      text('29/12/2026', 10) +
+      text('29/12/2027', 10) +
       'DOP' +
       '000000100000' +
       '000000001'
     const detail =
       'DB' +
-      text('Juan Perez', 30) +
+      text('JUAN PEREZ', 30) +
       text('000123456789', 20) +
       'S' +
       text('', 12) +

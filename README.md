@@ -16,7 +16,7 @@ Libreria para generar archivos TXT de Etrada Pagos Electronicos (Nomina, Provedo
 | Banco | Estado | Versión | Canales soportados |
 | :--- | :--- | :--- | :--- |
 | **Banesco** | ✅ Disponible | `v1.0.0` | Interno (`B`), ACH (`A`), LBTR (`L`) |
-| **Banco Popular** | 🚧 Próximamente | `v1.1.0` | En desarrollo (placeholder disponible) |
+| **Banco Popular** | ✅ Disponible | `v1.1.0` | Nómina, proveedores y pagos automáticos |
 | **Banco BHD** | 📋 Planificado | `v1.2.0` | — |
 | **Banreservas** | 📋 Planificado | `v1.3.0` | — |
 

@@ -8,7 +8,7 @@ export type BankPayrollErrorCode =
 	| 'BANK_PAYROLL_FUNCTION_INVALID'
 	| 'BANK_PAYROLL_INVALID_IDENTIFICATION'
 	| 'BANK_PAYROLL_INVALID_ACCOUNT_CODE'
-
+	| 'BANK_PAYROLL_INVALID_PARAMETER'
 export class BankPayrollError extends Error {
 	readonly code: BankPayrollErrorCode
   public readonly field?: string;
